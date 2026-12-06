@@ -149,18 +149,147 @@ export function ResearchFigure() {
   );
 }
 
-/** FIG 0.2 — Engineering: Wireframe globe with surface server nodes & curved violet arcs */
+/** FIG 0.2 — Engineering: Three equal-height isometric server racks in a symmetric row */
 export function EngineeringFigure() {
   const cx = 140;
-  const cy = 120;
-  const r = 88;
+  const cy = 180;
+  const h = 136;
+  const hu = 18;
+  const hv = 18;
 
-  // 5 surface server nodes on the front hemisphere
-  const n1 = [96, 86];
-  const n2 = [182, 78];
-  const n3 = [142, 122];
-  const n4 = [92, 152];
-  const n5 = [186, 154];
+  const drawRack = (
+    cu: number,
+    cv: number,
+    isCenter: boolean,
+    violetUnits: number[]
+  ) => {
+    const u0 = cu - hu;
+    const u1 = cu + hu;
+    const v0 = cv - hv;
+    const v1 = cv + hv;
+
+    const tN = isoPoint(u0, v0, h, cx, cy);
+    const tE = isoPoint(u1, v0, h, cx, cy);
+    const tS = isoPoint(u1, v1, h, cx, cy);
+    const tW = isoPoint(u0, v1, h, cx, cy);
+
+    const bE = isoPoint(u1, v0, 0, cx, cy);
+    const bS = isoPoint(u1, v1, 0, cx, cy);
+    const bW = isoPoint(u0, v1, 0, cx, cy);
+
+    const topFill = isCenter ? "#181A24" : "#111218";
+    const frontFill = isCenter ? "#12141C" : "#0C0D12";
+    const sideFill = isCenter ? "#0B0C11" : "#08090C";
+    const stroke = isCenter ? "#D6DAE4" : "#6D7280";
+    const topStroke = isCenter ? "#E4E6EE" : "#838896";
+    const dividerStroke = isCenter ? "#383C48" : "#252832";
+
+    const unitCount = 8;
+    const unitStep = (h - 12) / unitCount;
+
+    return (
+      <g>
+        <g strokeLinejoin="round" strokeWidth={isCenter ? 1.25 : 1.15}>
+          {/* Front-left face (W -> S) */}
+          <polygon points={pts([tW, tS, bS, bW])} fill={frontFill} stroke={stroke} />
+          {/* Right side face (S -> E) */}
+          <polygon points={pts([tS, tE, bE, bS])} fill={sideFill} stroke={stroke} />
+          {/* Top face */}
+          <polygon points={pts([tN, tE, tS, tW])} fill={topFill} stroke={topStroke} />
+        </g>
+
+        {/* 8 server units on front-left face */}
+        {Array.from({ length: unitCount }).map((_, idx) => {
+          const zBot = 7 + idx * unitStep;
+          const zMid = zBot + unitStep * 0.5;
+          const lStart = isoPoint(u0, v1, zBot, cx, cy);
+          const lEnd = isoPoint(u1, v1, zBot, cx, cy);
+
+          const isSlideUnit = isCenter && idx === 4;
+          const isViolet = violetUnits.includes(idx);
+
+          const lightPos = isoPoint(u0 + (u1 - u0) * 0.22, v1, zMid, cx, cy);
+          const ventA = isoPoint(u0 + (u1 - u0) * 0.44, v1, zMid, cx, cy);
+          const ventB = isoPoint(u0 + (u1 - u0) * 0.84, v1, zMid, cx, cy);
+
+          const unitContent = (
+            <g key={idx}>
+              {isSlideUnit && (
+                <polygon
+                  points={pts([
+                    isoPoint(u0, v1, zBot + unitStep - 1, cx, cy),
+                    isoPoint(u1, v1, zBot + unitStep - 1, cx, cy),
+                    lEnd,
+                    lStart,
+                  ])}
+                  fill="#1A1D29"
+                  stroke="#E4E6EE"
+                  strokeWidth="1.1"
+                />
+              )}
+              <line
+                x1={lStart[0]}
+                y1={lStart[1]}
+                x2={lEnd[0]}
+                y2={lEnd[1]}
+                stroke={dividerStroke}
+                strokeWidth="1.2"
+              />
+              {/* Single larger status light */}
+              <circle
+                cx={lightPos[0]}
+                cy={lightPos[1]}
+                r={isCenter ? 2.2 : 1.9}
+                fill={isViolet ? "#8C87FF" : "#525764"}
+                className={
+                  isViolet
+                    ? `bs-dc-light bs-dc-light-${idx}`
+                    : `bs-dc-light-dim bs-dc-light-${idx}`
+                }
+              />
+              {/* Single slim vent slit */}
+              <line
+                x1={ventA[0]}
+                y1={ventA[1]}
+                x2={ventB[0]}
+                y2={ventB[1]}
+                stroke={isCenter ? "#4A4F5C" : "#2E323D"}
+                strokeWidth="1.2"
+                strokeLinecap="round"
+              />
+            </g>
+          );
+
+          return isSlideUnit ? (
+            <g key={idx} className="bs-dc-slide-unit">
+              {unitContent}
+            </g>
+          ) : (
+            unitContent
+          );
+        })}
+      </g>
+    );
+  };
+
+  // Floor grid extending past the racks on z = 0
+  const floorLines: [number, number, number, number][] = [];
+  for (let u = -110; u <= 110; u += 22) {
+    const a = isoPoint(u, -70, 0, cx, cy);
+    const b = isoPoint(u, 70, 0, cx, cy);
+    floorLines.push([a[0], a[1], b[0], b[1]]);
+  }
+  for (let v = -70; v <= 70; v += 20) {
+    const a = isoPoint(-110, v, 0, cx, cy);
+    const b = isoPoint(110, v, 0, cx, cy);
+    floorLines.push([a[0], a[1], b[0], b[1]]);
+  }
+
+  // Thin violet cable connecting middle rack top to right rack top with round nodes
+  const cableStart = isoPoint(0, 0, h, cx, cy);
+  const cableEnd = isoPoint(46, -46, h, cx, cy);
+  const cableMidX = (cableStart[0] + cableEnd[0]) / 2;
+  const cableMidY = Math.min(cableStart[1], cableEnd[1]) - 16;
 
   return (
     <svg
@@ -169,127 +298,167 @@ export function EngineeringFigure() {
       aria-hidden="true"
       className="w-full h-full max-w-[320px] block select-none"
     >
-      {/* Solid dark sphere backdrop so rear details stay recessed */}
-      <circle cx={cx} cy={cy} r={r} fill="#0A0B0F" />
+      <defs>
+        <radialGradient id="bs-dc-floor-grad" cx="50%" cy="74%" r="50%">
+          <stop offset="30%" stopColor="#ffffff" stopOpacity="1" />
+          <stop offset="100%" stopColor="#ffffff" stopOpacity="0" />
+        </radialGradient>
+        <mask id="bs-dc-floor-fade">
+          <rect width="280" height="240" fill="url(#bs-dc-floor-grad)" />
+        </mask>
+      </defs>
 
-      {/* Back hemisphere latitudes & meridians (faint) */}
-      <g stroke="#2C3039" strokeWidth="1" strokeDasharray="3 4">
-        <ellipse cx={cx} cy={cy - 44} rx="76" ry="18" />
-        <ellipse cx={cx} cy={cy} rx="88" ry="26" />
-        <ellipse cx={cx} cy={cy + 44} rx="76" ry="18" />
-        <ellipse cx={cx} cy={cy} rx="34" ry={r} />
-      </g>
-
-      {/* Rotating meridian group (slow idle, turns slightly on hover) */}
-      <g className="bs-globe-turn">
-        {/* Front hemisphere meridians & latitudes */}
-        <ellipse cx={cx} cy={cy} rx="58" ry={r} stroke="#4A4E59" strokeWidth="1" />
-        <ellipse cx={cx} cy={cy} rx="22" ry={r} stroke="#6B7080" strokeWidth="1" />
-        <path
-          d={`M ${cx - 88} ${cy} A 88 26 0 0 0 ${cx + 88} ${cy}`}
-          stroke="#8E94A3"
-          strokeWidth="1.1"
-        />
-        <path
-          d={`M ${cx - 76} ${cy - 44} A 76 18 0 0 0 ${cx + 76} ${cy - 44}`}
-          stroke="#6B7080"
-          strokeWidth="1"
-        />
-        <path
-          d={`M ${cx - 76} ${cy + 44} A 76 18 0 0 0 ${cx + 76} ${cy + 44}`}
-          stroke="#6B7080"
-          strokeWidth="1"
-        />
-
-        {/* Curved link arcs between server nodes */}
-        <g stroke="#8C87FF" strokeOpacity="0.28" strokeWidth="1.2">
-          <path d={`M ${n1[0]} ${n1[1]} Q 140 60 ${n2[0]} ${n2[1]}`} />
-          <path d={`M ${n1[0]} ${n1[1]} Q 112 114 ${n3[0]} ${n3[1]}`} />
-          <path d={`M ${n3[0]} ${n3[1]} Q 170 108 ${n2[0]} ${n2[1]}`} />
-          <path d={`M ${n4[0]} ${n4[1]} Q 116 146 ${n3[0]} ${n3[1]}`} />
-          <path d={`M ${n3[0]} ${n3[1]} Q 168 148 ${n5[0]} ${n5[1]}`} />
-        </g>
-
-        {/* Travelling violet data packets along arcs */}
-        <g stroke="#8C87FF" strokeWidth="1.7" strokeLinecap="round" className="bs-globe-packets">
-          <path d={`M ${n1[0]} ${n1[1]} Q 140 60 ${n2[0]} ${n2[1]}`} />
-          <path d={`M ${n1[0]} ${n1[1]} Q 112 114 ${n3[0]} ${n3[1]}`} />
-          <path d={`M ${n3[0]} ${n3[1]} Q 170 108 ${n2[0]} ${n2[1]}`} />
-          <path d={`M ${n4[0]} ${n4[1]} Q 116 146 ${n3[0]} ${n3[1]}`} />
-          <path d={`M ${n3[0]} ${n3[1]} Q 168 148 ${n5[0]} ${n5[1]}`} />
-        </g>
-
-        {/* Surface server nodes */}
-        {[n1, n2, n4, n5].map(([x, y], idx) => (
-          <g key={idx}>
-            <circle cx={x} cy={y} r="5.5" fill="#0A0B0F" stroke="#D6DAE4" strokeWidth="1.2" />
-            <circle cx={x} cy={y} r="2" fill="#D6DAE4" />
-          </g>
+      {/* Subtle visible floor grid fading outward */}
+      <g mask="url(#bs-dc-floor-fade)" stroke="#323642" strokeWidth="1">
+        {floorLines.map(([x1, y1, x2, y2], i) => (
+          <line key={i} x1={x1} y1={y1} x2={x2} y2={y2} />
         ))}
-
-        {/* Primary hub server node (violet accent) */}
-        <circle cx={n3[0]} cy={n3[1]} r="8" stroke="#8C87FF" strokeOpacity="0.35" strokeWidth="1" />
-        <circle cx={n3[0]} cy={n3[1]} r="5" fill="#1B1A30" stroke="#8C87FF" strokeWidth="1.4" />
-        <circle cx={n3[0]} cy={n3[1]} r="2" fill="#B4B1FF" />
       </g>
 
-      {/* Crisp outer globe rim */}
-      <circle cx={cx} cy={cy} r={r} stroke="#D6DAE4" strokeWidth="1.3" />
+      {/* Symmetric row of 3 equal-height racks with clear gaps */}
+      {drawRack(-46, 46, false, [5])}
+      {drawRack(0, 0, true, [1, 2, 3, 4, 5, 6])}
+      {drawRack(46, -46, false, [2, 6])}
+
+      {/* Thin violet cable between middle and right racks with round connection nodes */}
+      <path
+        d={`M ${cableStart[0]} ${cableStart[1]} Q ${cableMidX} ${cableMidY} ${cableEnd[0]} ${cableEnd[1]}`}
+        stroke="#8C87FF"
+        strokeWidth="1.3"
+        fill="none"
+      />
+      <circle
+        cx={cableStart[0]}
+        cy={cableStart[1]}
+        r="2.6"
+        fill="#1B1A30"
+        stroke="#8C87FF"
+        strokeWidth="1.2"
+      />
+      <circle
+        cx={cableEnd[0]}
+        cy={cableEnd[1]}
+        r="2.6"
+        fill="#1B1A30"
+        stroke="#8C87FF"
+        strokeWidth="1.2"
+      />
     </svg>
   );
 }
 
-/** FIG 0.3 — Products: Exploded app window in 3 floating layers (Interface, Logic, Data) */
+/** FIG 0.3 — Products: One isometric app window with three floating UI pieces */
 export function ProductsFigure() {
   const cx = 140;
-  const cy = 144;
+  const cy = 152;
 
-  const makeLayer = (z: number) =>
-    pts([
-      isoPoint(-68, -48, z, cx, cy),
-      isoPoint(68, -48, z, cx, cy),
-      isoPoint(68, 48, z, cx, cy),
-      isoPoint(-68, 48, z, cx, cy),
-    ]);
+  const u0 = -76;
+  const u1 = 76;
+  const v0 = -52;
+  const v1 = 52;
+  const z0 = 0;
+  const z1 = 10;
 
-  // Data layer grid lines (z = -8)
-  const d1 = [isoPoint(-52, -16, -8, cx, cy), isoPoint(52, -16, -8, cx, cy)];
-  const d2 = [isoPoint(-52, 8, -8, cx, cy), isoPoint(52, 8, -8, cx, cy)];
-  const d3 = [isoPoint(-52, 30, -8, cx, cy), isoPoint(52, 30, -8, cx, cy)];
-  const dCol = [isoPoint(-16, -34, -8, cx, cy), isoPoint(-16, 38, -8, cx, cy)];
+  // Base app window corners
+  const tN = isoPoint(u0, v0, z1, cx, cy);
+  const tE = isoPoint(u1, v0, z1, cx, cy);
+  const tS = isoPoint(u1, v1, z1, cx, cy);
+  const tW = isoPoint(u0, v1, z1, cx, cy);
+  const bE = isoPoint(u1, v0, z0, cx, cy);
+  const bS = isoPoint(u1, v1, z0, cx, cy);
+  const bW = isoPoint(u0, v1, z0, cx, cy);
 
-  // Logic layer code lines (z = 34)
-  const codeLines = [
-    { a: isoPoint(-50, -28, 34, cx, cy), b: isoPoint(12, -28, 34, cx, cy), accent: true, idx: 0 },
-    { a: isoPoint(-42, -12, 34, cx, cy), b: isoPoint(44, -12, 34, cx, cy), accent: false, idx: 1 },
-    { a: isoPoint(-42, 4, 34, cx, cy), b: isoPoint(28, 4, 34, cx, cy), accent: false, idx: 2 },
-    { a: isoPoint(-50, 20, 34, cx, cy), b: isoPoint(36, 20, 34, cx, cy), accent: true, idx: 3 },
-    { a: isoPoint(-50, 34, 34, cx, cy), b: isoPoint(4, 34, 34, cx, cy), accent: false, idx: 4 },
+  // Title bar & sidebar dividers
+  const titleBarL = isoPoint(u0, -38, z1, cx, cy);
+  const titleBarR = isoPoint(u1, -38, z1, cx, cy);
+  const sidebarT = isoPoint(-40, -38, z1, cx, cy);
+  const sidebarB = isoPoint(-40, v1, z1, cx, cy);
+  const headerL = isoPoint(-40, -22, z1, cx, cy);
+  const headerR = isoPoint(u1, -22, z1, cx, cy);
+
+  // Window dots
+  const dots = [-65, -57, -49].map((u) => isoPoint(u, -45, z1, cx, cy));
+
+  // Sidebar menu lines
+  const menuLines = [-28, -16, -4, 8].map((v, i) => ({
+    a: isoPoint(-68, v, z1, cx, cy),
+    b: isoPoint(i === 0 ? -48 : -52, v, z1, cx, cy),
+    active: i === 0,
+  }));
+
+  // Header title line
+  const hdrA = isoPoint(-30, -30, z1, cx, cy);
+  const hdrB = isoPoint(-2, -30, z1, cx, cy);
+
+  // Small bar chart in main area (4 bars)
+  const bars = [
+    { uA: -30, uB: -23, h: 12, idx: 0 },
+    { uA: -19, uB: -12, h: 18, idx: 1 },
+    { uA: -8, uB: -1, h: 14, idx: 2 },
+    { uA: 3, uB: 10, h: 24, idx: 3 },
   ];
 
-  // Interface layer UI chrome (z = 76)
-  const headerBar = [isoPoint(-68, -32, 76, cx, cy), isoPoint(68, -32, 76, cx, cy)];
-  const dot1 = isoPoint(-56, -40, 76, cx, cy);
-  const dot2 = isoPoint(-46, -40, 76, cx, cy);
-  const dot3 = isoPoint(-36, -40, 76, cx, cy);
-  const sidebar = pts([
-    isoPoint(-56, -22, 76, cx, cy),
-    isoPoint(-20, -22, 76, cx, cy),
-    isoPoint(-20, 36, 76, cx, cy),
-    isoPoint(-56, 36, 76, cx, cy),
+  // Two content cards
+  const card1 = pts([
+    isoPoint(-32, 22, z1, cx, cy),
+    isoPoint(14, 22, z1, cx, cy),
+    isoPoint(14, 44, z1, cx, cy),
+    isoPoint(-32, 44, z1, cx, cy),
   ]);
-  const mainPanel = pts([
-    isoPoint(-10, -22, 76, cx, cy),
-    isoPoint(56, -22, 76, cx, cy),
-    isoPoint(56, 12, 76, cx, cy),
-    isoPoint(-10, 12, 76, cx, cy),
+  const card2 = pts([
+    isoPoint(22, 22, z1, cx, cy),
+    isoPoint(66, 22, z1, cx, cy),
+    isoPoint(66, 44, z1, cx, cy),
+    isoPoint(22, 44, z1, cx, cy),
   ]);
-  const ctaBtn = pts([
-    isoPoint(-10, 20, 76, cx, cy),
-    isoPoint(24, 20, 76, cx, cy),
-    isoPoint(24, 36, 76, cx, cy),
-    isoPoint(-10, 36, 76, cx, cy),
+
+  // Helper for floating 3D UI pieces (elevated +22 above z1)
+  const lift = 22;
+  const drawPiece = (
+    pu0: number,
+    pv0: number,
+    pu1: number,
+    pv1: number,
+    pz0: number,
+    pz1: number,
+    fillTop: string,
+    strokeColor: string
+  ) => {
+    const pN = isoPoint(pu0, pv0, pz1, cx, cy);
+    const pE = isoPoint(pu1, pv0, pz1, cx, cy);
+    const pS = isoPoint(pu1, pv1, pz1, cx, cy);
+    const pW = isoPoint(pu0, pv1, pz1, cx, cy);
+    const qE = isoPoint(pu1, pv0, pz0, cx, cy);
+    const qS = isoPoint(pu1, pv1, pz0, cx, cy);
+    const qW = isoPoint(pu0, pv1, pz0, cx, cy);
+    return (
+      <g strokeLinejoin="round" strokeWidth="1.15">
+        <polygon points={pts([pW, pS, qS, qW])} fill="#0E0F18" stroke={strokeColor} />
+        <polygon points={pts([pS, pE, qE, qS])} fill="#090A10" stroke={strokeColor} />
+        <polygon points={pts([pN, pE, pS, pW])} fill={fillTop} stroke={strokeColor} />
+      </g>
+    );
+  };
+
+  // Drop lines (from floating z1 + lift down to window surface z1)
+  const dropBtn = [isoPoint(52, -30, z1 + lift, cx, cy), isoPoint(52, -30, z1, cx, cy)];
+  const dropTog = [isoPoint(24, -30, z1 + lift, cx, cy), isoPoint(24, -30, z1, cx, cy)];
+  const dropChart = [isoPoint(42, 0, z1 + lift, cx, cy), isoPoint(42, 0, z1, cx, cy)];
+
+  // Line-chart widget polyline (on z1 + lift + 4)
+  const chartZ = z1 + lift + 4;
+  const chartPts = pts([
+    isoPoint(24, 10, chartZ, cx, cy),
+    isoPoint(34, 2, chartZ, cx, cy),
+    isoPoint(44, 6, chartZ, cx, cy),
+    isoPoint(60, -8, chartZ, cx, cy),
   ]);
+
+  // Toggle knob positions (off vs on along u)
+  const togKnob = isoPoint(20, -30, z1 + lift + 4, cx, cy);
+
+  // Cursor arrow near the primary button
+  const curTip = isoPoint(56, -24, z1 + lift + 10, cx, cy);
 
   return (
     <svg
@@ -298,81 +467,199 @@ export function ProductsFigure() {
       aria-hidden="true"
       className="w-full h-full max-w-[320px] block select-none"
     >
-      {/* Layer 1: Data (bottom) */}
-      <g className="bs-prod-bottom">
-        <polygon
-          points={makeLayer(-8)}
-          fill="#0D0E13"
-          stroke="#6B7080"
-          strokeWidth="1.2"
-          strokeLinejoin="round"
-        />
-        <g stroke="#323640" strokeWidth="1">
-          <line x1={d1[0][0]} y1={d1[0][1]} x2={d1[1][0]} y2={d1[1][1]} />
-          <line x1={d2[0][0]} y1={d2[0][1]} x2={d2[1][0]} y2={d2[1][1]} />
-          <line x1={d3[0][0]} y1={d3[0][1]} x2={d3[1][0]} y2={d3[1][1]} />
-          <line x1={dCol[0][0]} y1={dCol[0][1]} x2={dCol[1][0]} y2={dCol[1][1]} />
-        </g>
+      {/* Base isometric app window with visible thickness */}
+      <g strokeLinejoin="round" strokeWidth="1.2">
+        <polygon points={pts([tW, tS, bS, bW])} fill="#0D0E13" stroke="#8E94A3" />
+        <polygon points={pts([tS, tE, bE, bS])} fill="#090A0E" stroke="#8E94A3" />
+        <polygon points={pts([tN, tE, tS, tW])} fill="#13151C" stroke="#D6DAE4" />
       </g>
 
-      {/* Layer 2: Logic (middle — code lines) */}
-      <g className="bs-prod-mid">
-        <polygon
-          points={makeLayer(34)}
-          fill="#101218"
-          fillOpacity="0.92"
-          stroke="#9BA1B0"
-          strokeWidth="1.2"
-          strokeLinejoin="round"
-        />
-        {codeLines.map((line) => (
-          <line
-            key={line.idx}
-            x1={line.a[0]}
-            y1={line.a[1]}
-            x2={line.b[0]}
-            y2={line.b[1]}
-            stroke={line.accent ? "#8C87FF" : "#8E94A3"}
-            strokeWidth="1.6"
-            strokeLinecap="round"
-            className={`bs-prod-code bs-prod-code-${line.idx}`}
-          />
-        ))}
+      {/* Window chrome: title bar, sidebar, header */}
+      <g stroke="#3A3E48" strokeWidth="1">
+        <line x1={titleBarL[0]} y1={titleBarL[1]} x2={titleBarR[0]} y2={titleBarR[1]} />
+        <line x1={sidebarT[0]} y1={sidebarT[1]} x2={sidebarB[0]} y2={sidebarB[1]} />
+        <line x1={headerL[0]} y1={headerL[1]} x2={headerR[0]} y2={headerR[1]} />
       </g>
 
-      {/* Layer 3: Interface (top — app window) */}
-      <g className="bs-prod-top">
-        <polygon
-          points={makeLayer(76)}
-          fill="#14161D"
-          fillOpacity="0.96"
+      {dots.map(([x, y], i) => (
+        <circle key={i} cx={x} cy={y} r="1.5" fill="#6B7080" />
+      ))}
+
+      {menuLines.map((m, i) => (
+        <line
+          key={i}
+          x1={m.a[0]}
+          y1={m.a[1]}
+          x2={m.b[0]}
+          y2={m.b[1]}
+          stroke={m.active ? "#D6DAE4" : "#5D6270"}
+          strokeWidth="1.4"
+          strokeLinecap="round"
+        />
+      ))}
+
+      <line
+        x1={hdrA[0]}
+        y1={hdrA[1]}
+        x2={hdrB[0]}
+        y2={hdrB[1]}
+        stroke="#8E94A3"
+        strokeWidth="1.5"
+        strokeLinecap="round"
+      />
+
+      {/* Main area: small bar chart */}
+      {bars.map((bar) => {
+        const bN = isoPoint(bar.uA, -8, z1 + bar.h, cx, cy);
+        const bE2 = isoPoint(bar.uB, -8, z1 + bar.h, cx, cy);
+        const bS2 = isoPoint(bar.uB, 10, z1 + bar.h, cx, cy);
+        const bW2 = isoPoint(bar.uA, 10, z1 + bar.h, cx, cy);
+        const fE = isoPoint(bar.uB, -8, z1, cx, cy);
+        const fS = isoPoint(bar.uB, 10, z1, cx, cy);
+        const fW = isoPoint(bar.uA, 10, z1, cx, cy);
+
+        return (
+          <g
+            key={bar.idx}
+            className={`bs-app-bar bs-app-bar-${bar.idx}`}
+            strokeLinejoin="round"
+            strokeWidth="1"
+          >
+            <polygon points={pts([bW2, bS2, fS, fW])} fill="#141620" stroke="#767B89" />
+            <polygon points={pts([bS2, bE2, fE, fS])} fill="#0D0E14" stroke="#767B89" />
+            <polygon
+              points={pts([bN, bE2, bS2, bW2])}
+              fill={bar.idx === 3 ? "#1E1C36" : "#1A1C26"}
+              stroke={bar.idx === 3 ? "#8C87FF" : "#A4AAB8"}
+            />
+          </g>
+        );
+      })}
+
+      {/* Main area: two content cards */}
+      <polygon points={card1} fill="#0D0E13" stroke="#4A4E59" strokeWidth="1" />
+      <polygon points={card2} fill="#0D0E13" stroke="#4A4E59" strokeWidth="1" />
+      <line
+        x1={isoPoint(-24, 30, z1, cx, cy)[0]}
+        y1={isoPoint(-24, 30, z1, cx, cy)[1]}
+        x2={isoPoint(4, 30, z1, cx, cy)[0]}
+        y2={isoPoint(4, 30, z1, cx, cy)[1]}
+        stroke="#5D6270"
+        strokeWidth="1.2"
+        strokeLinecap="round"
+      />
+      <line
+        x1={isoPoint(30, 30, z1, cx, cy)[0]}
+        y1={isoPoint(30, 30, z1, cx, cy)[1]}
+        x2={isoPoint(56, 30, z1, cx, cy)[0]}
+        y2={isoPoint(56, 30, z1, cx, cy)[1]}
+        stroke="#5D6270"
+        strokeWidth="1.2"
+        strokeLinecap="round"
+      />
+
+      {/* Dashed drop lines */}
+      <g
+        stroke="#8C87FF"
+        strokeWidth="1.1"
+        strokeDasharray="2.5 3"
+        className="bs-app-drop-lines"
+      >
+        <line x1={dropBtn[0][0]} y1={dropBtn[0][1]} x2={dropBtn[1][0]} y2={dropBtn[1][1]} />
+        <line x1={dropTog[0][0]} y1={dropTog[0][1]} x2={dropTog[1][0]} y2={dropTog[1][1]} />
+        <line x1={dropChart[0][0]} y1={dropChart[0][1]} x2={dropChart[1][0]} y2={dropChart[1][1]} />
+      </g>
+
+      {/* Floating Piece 1: Line-chart widget */}
+      <g className="bs-app-float bs-app-float-chart">
+        {drawPiece(18, -14, 66, 14, z1 + lift, z1 + lift + 4, "#151722", "#9BA1B0")}
+        <polyline
+          points={chartPts}
+          stroke="#8C87FF"
+          strokeWidth="1.6"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          fill="none"
+        />
+      </g>
+
+      {/* Floating Piece 2: Toggle switch */}
+      <g className="bs-app-float bs-app-float-toggle">
+        {drawPiece(14, -34, 32, -26, z1 + lift, z1 + lift + 4, "#18172B", "#8C87FF")}
+        <circle
+          cx={togKnob[0]}
+          cy={togKnob[1]}
+          r="2.6"
+          fill="#E4E6EE"
+          className="bs-app-toggle-knob"
+        />
+      </g>
+
+      {/* Floating Piece 3: Primary button */}
+      <g className="bs-app-float bs-app-float-btn">
+        {drawPiece(38, -34, 66, -26, z1 + lift, z1 + lift + 4, "#1D1B35", "#8C87FF")}
+        <line
+          x1={isoPoint(44, -30, z1 + lift + 4, cx, cy)[0]}
+          y1={isoPoint(44, -30, z1 + lift + 4, cx, cy)[1]}
+          x2={isoPoint(60, -30, z1 + lift + 4, cx, cy)[0]}
+          y2={isoPoint(60, -30, z1 + lift + 4, cx, cy)[1]}
           stroke="#E4E6EE"
           strokeWidth="1.3"
+          strokeLinecap="round"
+        />
+      </g>
+
+      {/* Small cursor arrow hovering near button */}
+      <g className="bs-app-cursor">
+        <polygon
+          points={`${curTip[0]},${curTip[1]} ${curTip[0] + 2},${curTip[1] + 11} ${curTip[0] + 5.5},${curTip[1] + 8} ${curTip[0] + 10},${curTip[1] + 7}`}
+          fill="#F7F8F8"
+          stroke="#08090A"
+          strokeWidth="1"
           strokeLinejoin="round"
         />
-        <line
-          x1={headerBar[0][0]}
-          y1={headerBar[0][1]}
-          x2={headerBar[1][0]}
-          y2={headerBar[1][1]}
-          stroke="#3C404A"
-          strokeWidth="1"
-        />
-        <circle cx={dot1[0]} cy={dot1[1]} r="1.8" fill="#6B7080" />
-        <circle cx={dot2[0]} cy={dot2[1]} r="1.8" fill="#6B7080" />
-        <circle cx={dot3[0]} cy={dot3[1]} r="1.8" fill="#6B7080" />
-        <polygon points={sidebar} fill="#0D0E13" stroke="#4A4E59" strokeWidth="1" />
-        <polygon points={mainPanel} fill="#0D0E13" stroke="#6B7080" strokeWidth="1" />
-        <polygon points={ctaBtn} fill="#1B1A30" stroke="#8C87FF" strokeWidth="1.2" />
       </g>
     </svg>
   );
+}
+
+function buildOrbitPaths(
+  cx: number,
+  cy: number,
+  rx: number,
+  ry: number,
+  angleDeg: number
+) {
+  const rad = (angleDeg * Math.PI) / 180;
+  const dx = rx * Math.cos(rad);
+  const dy = rx * Math.sin(rad);
+  const x0 = Number((cx - dx).toFixed(2));
+  const y0 = Number((cy - dy).toFixed(2));
+  const x1 = Number((cx + dx).toFixed(2));
+  const y1 = Number((cy + dy).toFixed(2));
+
+  const backPath = `M ${x0} ${y0} A ${rx} ${ry} ${angleDeg} 0 1 ${x1} ${y1}`;
+  const frontPath = `M ${x1} ${y1} A ${rx} ${ry} ${angleDeg} 0 1 ${x0} ${y0}`;
+  const fullPath = `${backPath} A ${rx} ${ry} ${angleDeg} 0 1 ${x0} ${y0}`;
+
+  return { backPath, frontPath, fullPath };
 }
 
 /** FIG 0.4 — Innovation: Atom-like form with 3 tilted orbit rings around a glowing violet core */
 export function InnovationFigure() {
   const cx = 140;
   const cy = 120;
+  const rx = 98;
+  const ry = 34;
+
+  const orbits = [
+    { id: 1, angle: -30, frontStroke: "#B8BDC9", staticOffset: "78%" },
+    { id: 2, angle: 30, frontStroke: "#9BA1B0", staticOffset: "62%" },
+    { id: 3, angle: 90, frontStroke: "#D6DAE4", staticOffset: "86%" },
+  ].map((o) => ({
+    ...o,
+    ...buildOrbitPaths(cx, cy, rx, ry, o.angle),
+  }));
 
   return (
     <svg
@@ -392,74 +679,84 @@ export function InnovationFigure() {
       {/* Subtle glowing violet core aura */}
       <circle cx={cx} cy={cy} r="44" fill="url(#bs-atom-glow)" className="bs-atom-aura" />
 
-      {/* Back orbit arcs (fainter) */}
+      {/* Back halves of the 3 orbit rings (dimmer, behind nucleus) */}
       <g stroke="#3C404A" strokeWidth="1.1">
-        <ellipse cx={cx} cy={cy} rx="98" ry="34" transform={`rotate(-30 ${cx} ${cy})`} />
-        <ellipse cx={cx} cy={cy} rx="98" ry="34" transform={`rotate(30 ${cx} ${cy})`} />
-        <ellipse cx={cx} cy={cy} rx="98" ry="34" transform={`rotate(90 ${cx} ${cy})`} />
+        {orbits.map((orbit) => (
+          <path key={`back-${orbit.id}`} d={orbit.backPath} />
+        ))}
       </g>
 
-      {/* Orbit 1 (-30deg) with electron & trail */}
-      <g transform={`rotate(-30 ${cx} ${cy})`}>
-        <path
-          d={`M ${cx - 98} ${cy} A 98 34 0 0 0 ${cx + 98} ${cy}`}
-          stroke="#B8BDC9"
-          strokeWidth="1.2"
-        />
-        <g className="bs-atom-orbit bs-atom-orbit-1">
+      {/* Back-half electrons & trails (pass behind nucleus with reduced size & opacity) */}
+      {orbits.map((orbit) => (
+        <g key={`eb-${orbit.id}`} className={`bs-atom-back bs-atom-ring-${orbit.id}`}>
           <path
-            d={`M ${cx + 76} ${cy - 21} A 98 34 0 0 1 ${cx + 98} ${cy}`}
+            d={orbit.fullPath}
+            pathLength={1000}
             stroke="#8C87FF"
-            strokeWidth="1.8"
+            strokeWidth="1.4"
             strokeLinecap="round"
-            className="bs-atom-trail"
+            className="bs-atom-trail-outer"
           />
-          <circle cx={cx + 98} cy={cy} r="3.4" fill="#F7F8F8" stroke="#8C87FF" strokeWidth="1.2" />
-        </g>
-      </g>
-
-      {/* Orbit 2 (+30deg) with electron & trail */}
-      <g transform={`rotate(30 ${cx} ${cy})`}>
-        <path
-          d={`M ${cx - 98} ${cy} A 98 34 0 0 0 ${cx + 98} ${cy}`}
-          stroke="#8E94A3"
-          strokeWidth="1.2"
-        />
-        <g className="bs-atom-orbit bs-atom-orbit-2">
-          <path
-            d={`M ${cx - 76} ${cy + 21} A 98 34 0 0 1 ${cx - 98} ${cy}`}
-            stroke="#8C87FF"
-            strokeWidth="1.8"
-            strokeLinecap="round"
-            className="bs-atom-trail"
+          <circle
+            cx={0}
+            cy={0}
+            r="2.7"
+            fill="#C4C1FF"
+            className="bs-atom-electron"
+            style={{ offsetPath: `path("${orbit.fullPath}")` }}
           />
-          <circle cx={cx - 98} cy={cy} r="3.4" fill="#F7F8F8" stroke="#8C87FF" strokeWidth="1.2" />
         </g>
-      </g>
-
-      {/* Orbit 3 (90deg) with electron & trail */}
-      <g transform={`rotate(90 ${cx} ${cy})`}>
-        <path
-          d={`M ${cx - 98} ${cy} A 98 34 0 0 0 ${cx + 98} ${cy}`}
-          stroke="#D6DAE4"
-          strokeWidth="1.2"
-        />
-        <g className="bs-atom-orbit bs-atom-orbit-3">
-          <path
-            d={`M ${cx + 76} ${cy - 21} A 98 34 0 0 1 ${cx + 98} ${cy}`}
-            stroke="#8C87FF"
-            strokeWidth="1.8"
-            strokeLinecap="round"
-            className="bs-atom-trail"
-          />
-          <circle cx={cx + 98} cy={cy} r="3.4" fill="#8C87FF" />
-        </g>
-      </g>
+      ))}
 
       {/* Glowing violet nucleus */}
       <circle cx={cx} cy={cy} r="14" fill="#1B1A30" stroke="#8C87FF" strokeWidth="1.2" />
       <circle cx={cx} cy={cy} r="6.5" fill="#8C87FF" />
       <circle cx={cx} cy={cy} r="2.5" fill="#F7F8F8" />
+
+      {/* Front halves of the 3 orbit rings (brighter, in front of nucleus) */}
+      {orbits.map((orbit) => (
+        <path
+          key={`front-${orbit.id}`}
+          d={orbit.frontPath}
+          stroke={orbit.frontStroke}
+          strokeWidth="1.2"
+        />
+      ))}
+
+      {/* Front-half electrons & fading violet trails (in front of nucleus) */}
+      {orbits.map((orbit) => (
+        <g key={`ef-${orbit.id}`} className={`bs-atom-front bs-atom-ring-${orbit.id}`}>
+          <path
+            d={orbit.fullPath}
+            pathLength={1000}
+            stroke="#8C87FF"
+            strokeWidth="1.5"
+            strokeLinecap="round"
+            className="bs-atom-trail-outer"
+          />
+          <path
+            d={orbit.fullPath}
+            pathLength={1000}
+            stroke="#B4B1FF"
+            strokeWidth="1.8"
+            strokeLinecap="round"
+            className="bs-atom-trail-inner"
+          />
+          <circle
+            cx={0}
+            cy={0}
+            r="3.5"
+            fill="#F7F8F8"
+            stroke="#8C87FF"
+            strokeWidth="1.3"
+            className="bs-atom-electron bs-atom-electron-static"
+            style={{
+              offsetPath: `path("${orbit.fullPath}")`,
+              ["--bs-static-pos" as string]: orbit.staticOffset,
+            }}
+          />
+        </g>
+      ))}
     </svg>
   );
 }

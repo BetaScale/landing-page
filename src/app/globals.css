@@ -516,6 +516,213 @@
 .bs-scale-head {
   transition: transform 420ms cubic-bezier(0.22, 1, 0.36, 1), opacity 300ms ease;
 }
+
+/* Research Domains Section (03 / RESEARCH DOMAINS — Time-Based 7s Loops) */
+.bs-domain-progress-7s {
+  animation: bs-domain-fill-7s 7s linear forwards;
+  will-change: transform;
+}
+@keyframes bs-domain-fill-7s {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+
+/* FIG 3.1: Core AI/ML — seamless attention sweep scaled by --bs-fig-cycle */
+.bs-domain-active .bs-attn-sweep-u {
+  animation: bs-sweep-u-7s var(--bs-fig-cycle, 3.5s) ease-in-out infinite;
+}
+.bs-domain-active .bs-attn-sweep-v {
+  animation: bs-sweep-v-7s var(--bs-fig-cycle, 3.5s) calc(var(--bs-fig-cycle, 3.5s) * 0.114) ease-in-out infinite;
+}
+.bs-domain-active .bs-attn-cell {
+  animation: bs-cell-brighten-7s var(--bs-fig-cycle, 3.5s) ease-in-out infinite;
+}
+.bs-domain-active .bs-attn-band-0 { animation-delay: calc(var(--bs-fig-cycle, 3.5s) * 0.057); }
+.bs-domain-active .bs-attn-band-1 { animation-delay: calc(var(--bs-fig-cycle, 3.5s) * 0.157); }
+.bs-domain-active .bs-attn-band-2 { animation-delay: calc(var(--bs-fig-cycle, 3.5s) * 0.257); }
+.bs-domain-active .bs-attn-band-3 { animation-delay: calc(var(--bs-fig-cycle, 3.5s) * 0.357); }
+.bs-domain-active .bs-attn-band-4 { animation-delay: calc(var(--bs-fig-cycle, 3.5s) * 0.457); }
+.bs-domain-active .bs-attn-band-5 { animation-delay: calc(var(--bs-fig-cycle, 3.5s) * 0.557); }
+.bs-domain-active .bs-attn-peak-idle {
+  animation: bs-attn-peak calc(var(--bs-fig-cycle, 3.5s) * 0.643) ease-in-out infinite;
+}
+
+@keyframes bs-sweep-u-7s {
+  0%, 100% { transform: translate(0, 0); opacity: 0; }
+  12% { opacity: 0.9; }
+  68% { transform: translate(114px, 66px); opacity: 0.9; }
+  82% { transform: translate(114px, 66px); opacity: 0; }
+}
+@keyframes bs-sweep-v-7s {
+  0%, 100% { transform: translate(0, 0); opacity: 0; }
+  12% { opacity: 0.75; }
+  68% { transform: translate(-114px, 66px); opacity: 0.75; }
+  82% { transform: translate(-114px, 66px); opacity: 0; }
+}
+@keyframes bs-cell-brighten-7s {
+  0%, 100% { filter: brightness(1); }
+  20% { filter: brightness(1.34); }
+  45% { filter: brightness(1); }
+}
+@keyframes bs-attn-peak {
+  0%, 100% { opacity: 0.92; }
+  50% { opacity: 1; }
+}
+
+/* FIG 3.2: Cloud infrastructure — pod scale-out & packets scaled by --bs-fig-cycle */
+.bs-domain-active .bs-cloud-ctrl {
+  animation: bs-idle-float calc(var(--bs-fig-cycle, 3.5s) * 0.714) ease-in-out infinite;
+}
+.bs-domain-active .bs-cloud-trace-loop {
+  stroke-dasharray: 100;
+  animation: bs-cloud-trace-7s var(--bs-fig-cycle, 3.5s) linear infinite;
+}
+.bs-domain-active .bs-cloud-packet {
+  offset-rotate: 0deg;
+  animation: bs-cloud-packet-flow calc(var(--bs-fig-cycle, 3.5s) / 3) linear infinite;
+}
+.bs-domain-active .bs-cloud-pod-loop {
+  animation: bs-cloud-pod-7s var(--bs-fig-cycle, 3.5s) cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+@keyframes bs-cloud-trace-7s {
+  0% { stroke-dashoffset: 100; }
+  16%, 92% { stroke-dashoffset: 0; }
+  100% { stroke-dashoffset: 100; }
+}
+@keyframes bs-cloud-pod-7s {
+  0%, 8% { opacity: 0; transform: translateY(14px); }
+  24%, 82% { opacity: 1; transform: translateY(0); }
+  94%, 100% { opacity: 0; transform: translateY(10px); }
+}
+@keyframes bs-cloud-packet-flow {
+  0% { offset-distance: 0%; opacity: 0; }
+  15% { opacity: 0.95; }
+  85% { opacity: 0.95; }
+  100% { offset-distance: 100%; opacity: 0; }
+}
+
+/* FIG 3.3: Model optimisation — pruning & compaction scaled by --bs-fig-cycle */
+.bs-domain-active .bs-opt-pruned-loop {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: bs-opt-prune-7s var(--bs-fig-cycle, 3.5s) ease-in-out infinite;
+}
+.bs-domain-active .bs-opt-left-loop {
+  animation: bs-opt-left-7s var(--bs-fig-cycle, 3.5s) ease-in-out infinite;
+}
+.bs-domain-active .bs-opt-right-loop {
+  animation: bs-opt-right-7s var(--bs-fig-cycle, 3.5s) cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+@keyframes bs-opt-prune-7s {
+  0%, 14% { opacity: 1; transform: scale(1); }
+  45%, 86% { opacity: 0; transform: scale(0.4); }
+  96%, 100% { opacity: 1; transform: scale(1); }
+}
+@keyframes bs-opt-left-7s {
+  0%, 56% { opacity: 1; }
+  74%, 88% { opacity: 0.22; }
+  98%, 100% { opacity: 1; }
+}
+@keyframes bs-opt-right-7s {
+  0%, 54% { opacity: 0; transform: translateX(-34px); }
+  72%, 88% { opacity: 1; transform: translateX(0); }
+  98%, 100% { opacity: 0; transform: translateX(-34px); }
+}
+
+/* FIG 3.4: Agents — 3-target request/response loop scaled by --bs-fig-cycle */
+.bs-domain-active .bs-agent-chip {
+  animation: bs-idle-float calc(var(--bs-fig-cycle, 3.5s) * 0.743) ease-in-out infinite;
+}
+.bs-domain-active .bs-agent-packet-loop {
+  offset-rotate: 0deg;
+  animation-duration: var(--bs-fig-cycle, 3.5s);
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+.bs-domain-active .bs-agent-packet-api-loop { animation-name: bs-agent-pkt-1; }
+.bs-domain-active .bs-agent-packet-db-loop { animation-name: bs-agent-pkt-2; }
+.bs-domain-active .bs-agent-packet-web-loop { animation-name: bs-agent-pkt-3; }
+
+.bs-domain-active .bs-agent-target-loop {
+  animation-duration: var(--bs-fig-cycle, 3.5s);
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+.bs-domain-active .bs-agent-target-api-loop { animation-name: bs-agent-lit-1; }
+.bs-domain-active .bs-agent-target-db-loop { animation-name: bs-agent-lit-2; }
+.bs-domain-active .bs-agent-target-web-loop { animation-name: bs-agent-lit-3; }
+
+@keyframes bs-agent-pkt-1 {
+  0%, 33%, 100% { offset-distance: 0%; opacity: 0; }
+  3% { opacity: 1; }
+  16% { offset-distance: 100%; opacity: 1; }
+  30% { offset-distance: 0%; opacity: 1; }
+}
+@keyframes bs-agent-pkt-2 {
+  0%, 33%, 66%, 100% { offset-distance: 0%; opacity: 0; }
+  36% { opacity: 1; }
+  49% { offset-distance: 100%; opacity: 1; }
+  63% { offset-distance: 0%; opacity: 1; }
+}
+@keyframes bs-agent-pkt-3 {
+  0%, 66%, 100% { offset-distance: 0%; opacity: 0; }
+  69% { opacity: 1; }
+  83% { offset-distance: 100%; opacity: 1; }
+  97% { offset-distance: 0%; opacity: 1; }
+}
+
+@keyframes bs-agent-lit-1 {
+  0%, 10%, 26%, 100% { filter: brightness(1); }
+  16%, 21% { filter: brightness(1.45) drop-shadow(0 0 6px rgba(140, 135, 255, 0.55)); }
+}
+@keyframes bs-agent-lit-2 {
+  0%, 43%, 59%, 100% { filter: brightness(1); }
+  49%, 54% { filter: brightness(1.45) drop-shadow(0 0 6px rgba(140, 135, 255, 0.55)); }
+}
+@keyframes bs-agent-lit-3 {
+  0%, 76%, 92%, 100% { filter: brightness(1); }
+  83%, 88% { filter: brightness(1.45) drop-shadow(0 0 6px rgba(140, 135, 255, 0.55)); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bs-domain-progress-7s,
+  .bs-domain-active .bs-attn-sweep-u,
+  .bs-domain-active .bs-attn-sweep-v,
+  .bs-domain-active .bs-attn-cell,
+  .bs-domain-active .bs-attn-peak-idle,
+  .bs-domain-active .bs-cloud-ctrl,
+  .bs-domain-active .bs-cloud-trace-loop,
+  .bs-domain-active .bs-cloud-packet,
+  .bs-domain-active .bs-cloud-pod-loop,
+  .bs-domain-active .bs-opt-pruned-loop,
+  .bs-domain-active .bs-opt-left-loop,
+  .bs-domain-active .bs-opt-right-loop,
+  .bs-domain-active .bs-agent-chip,
+  .bs-domain-active .bs-agent-packet-loop,
+  .bs-domain-active .bs-agent-target-loop {
+    animation: none !important;
+  }
+  .bs-cloud-packet,
+  .bs-agent-packet-loop {
+    opacity: 0 !important;
+  }
+  .bs-attn-sweep-u,
+  .bs-attn-sweep-v {
+    opacity: 0 !important;
+  }
+  .bs-opt-pruned-loop {
+    opacity: 0;
+  }
+  .bs-opt-left-loop {
+    opacity: 0.22;
+  }
+  .bs-opt-right-loop {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
 .bs-stage:hover .bs-scale-bar-0,
 .bs-stage:focus-within .bs-scale-bar-0 {
   transform: scaleY(1.06);

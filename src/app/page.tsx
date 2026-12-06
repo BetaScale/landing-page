@@ -4,6 +4,7 @@ import { FocusAreasSection } from "@/components/FocusAreasSection";
 import { Footer } from "@/components/Footer";
 import { HeroSection } from "@/components/HeroSection";
 import { Navbar } from "@/components/Navbar";
+import { ResearchDomainsSection } from "@/components/ResearchDomainsSection";
 
 export default function HomePage() {
   return (
@@ -13,6 +14,7 @@ export default function HomePage() {
         <HeroSection />
         <FocusAreasSection />
         <ApproachTimelineSection />
+        <ResearchDomainsSection />
         <ApproachContactSection />
       </main>
       <Footer />
